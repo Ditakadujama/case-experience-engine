@@ -14,3 +14,4 @@ __pycache__/
 *.zip
 outputs/
 .DS_Store
+audit/

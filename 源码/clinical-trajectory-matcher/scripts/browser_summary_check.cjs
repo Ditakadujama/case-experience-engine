@@ -1,0 +1,44 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs');
+(async()=>{
+  const base=process.env.MATCHER_URL||'http://127.0.0.1:8765';
+  const report=JSON.parse(fs.readFileSync('artifacts/summary_live_validation.json','utf8'));
+  const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||chromium.executablePath()});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:1000}});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.addInitScript(id=>localStorage.setItem('matcher-last-result',id),report.search.result_id);
+    await page.goto(base);
+    await page.locator('.candidate').first().waitFor();
+    await page.waitForFunction(()=>document.getElementById('query-scope').textContent.includes('本次匹配使用的输入 · 至'));
+    if(!(await page.locator('#query-timeline').textContent()).includes('回顾性'))throw new Error('Missing retrospective scope');
+    const candidate=page.locator('.candidate').first();
+    await candidate.locator('summary').nth(1).click();
+    await candidate.locator('[data-evidence]').first().click();
+    await page.locator('#evidence-dialog[open]').waitFor();
+    if(!(await page.locator('#evidence-content').textContent()).includes('本日所用片段'))throw new Error('Evidence scope missing');
+    await page.screenshot({path:'artifacts/summary-evidence.png'});
+    await page.locator('#close-evidence').click();
+    await page.screenshot({path:'artifacts/summary-desktop.png'});
+    const downloadPromise=page.waitForEvent('download');await page.locator('#export-result').click();
+    const download=await downloadPromise;await download.saveAs('artifacts/summary-browser-result.json');
+    const exported=JSON.parse(fs.readFileSync('artifacts/summary-browser-result.json','utf8'));
+    if(exported.time_scope!=='retrospective'||exported.id!==report.search.result_id)throw new Error('Wrong result export');
+    await page.locator('#cutoff').fill('2026-09-10');await page.locator('#cutoff').dispatchEvent('change');
+    await page.waitForFunction(()=>document.getElementById('query-scope').textContent.startsWith('当前输入')&&document.querySelectorAll('#query-timeline .timeline-row').length>0);
+    const dates=await page.locator('#query-timeline .timeline-row > strong').allTextContents();
+    if(dates.some(d=>d>'2026-09-10'))throw new Error('Later observations visible at early cutoff');
+    if(await page.locator('.candidate').count())throw new Error('Old results persisted after cutoff change');
+    await page.locator(`[data-result="${report.search.result_id}"]`).click();
+    await page.waitForFunction(()=>document.getElementById('query-scope').textContent.includes('本次匹配使用的输入 · 至'));
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:'artifacts/summary-mobile.png',fullPage:true});
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
+    if(overflow)throw new Error('Mobile horizontal overflow');
+    await page.locator('[data-tab="settings"]').click();
+    if(!(await page.locator('#tab-settings').textContent()).includes('患者累计摘要'))throw new Error('New source format not described');
+    if(errors.length)throw new Error(errors.join('; '));
+    fs.writeFileSync('artifacts/summary_browser_validation.json',JSON.stringify({passed:true,checked_at:new Date().toISOString(),result_id:report.search.result_id,checks:['summary history','retrospective scope','source evidence dialog','result export','early cutoff','history reopening','desktop and mobile','new CSV format'],javascript_errors:errors,horizontal_overflow:overflow},null,2)+'\n');
+    console.log('Summary browser verification passed.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

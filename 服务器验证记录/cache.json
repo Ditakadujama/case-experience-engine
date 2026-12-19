@@ -1,0 +1,1 @@
+{"simulated_ready": true, "rounds": [{"round": 1, "simulated_extractions": 2, "hits": 0, "ms": 2.244}, {"round": 2, "simulated_extractions": 0, "hits": 2, "ms": 1.722}, {"round": 3, "simulated_extractions": 0, "hits": 2, "ms": 1.668}], "identical_facts": true, "facts": 18}

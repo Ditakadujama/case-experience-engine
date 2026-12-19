@@ -1,0 +1,18 @@
+{
+  "controlled": [
+    {
+      "file": "病历召回与案例经验包系统-交付包-20261218.zip",
+      "sha256": "39d756800892d79f8e4c3a18e4ac0ea8223fbff8cea8295dc995561c89a4eb5c"
+    },
+    {
+      "file": "receipts.tgz",
+      "sha256": "f4e5554858c5c1ae5663188ab76c65d584efae5b2866021c88216c1581299d4e"
+    }
+  ],
+  "matcher_passed": 32,
+  "experience_passed": 190,
+  "experience_failed": 1,
+  "live_switched": false,
+  "fresh_recall": "HTTP 403",
+  "final_end_to_end": false
+}

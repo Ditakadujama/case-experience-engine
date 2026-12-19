@@ -1,0 +1,10 @@
+{
+  "clinical-trajectory-matcher/src/clinical_matcher/app.py": "bc4d1461947aadf042045eff8a9a156e5bafeb8f39226b3e86cc187aebd4ff36",
+  "clinical-trajectory-matcher/src/clinical_matcher/experience_recall.py": "3df8d86d2b474f6adf1852b108e0b3f463e43d778850bc9258aadd52feb15691",
+  "clinical-trajectory-matcher/src/clinical_matcher/retrieval.py": "c2fb8bdad024f7916bf47c1e0afaa338742c4052bf54596f27b82f15ee5c3d2d",
+  "clinical-trajectory-matcher/tests/test_query_memory.py": "53d7dee9c99117e7c320ec4e22d8a3fff6310aadc38754c3448ce59c743cbc6b",
+  "case-experience-engine/tests/test_citation_hints.py": "d9a1dec39065373a5bb1fc5d2171e23c424c0cae313d886357e8cd97e8e72e3a",
+  "case-experience-engine/src/case_experience/engine.py": "03e08444a6b5906f16f84fad4a203b3cc15757fe19b215394b4f9fd17b984bfa",
+  "case-experience-engine/src/case_experience/citation_hints.py": "9e00c51ce689a443e08d0df8d04ff48e2c52228b4aeb28b0bdc8130520b5e16a",
+  "case-experience-engine/src/case_experience/prompts/reasoner.txt": "4a94fab28626253ff9dc7f1fecb1ec982757e83e79a1b76e0802508abd099926"
+}

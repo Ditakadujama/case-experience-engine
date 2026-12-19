@@ -1,0 +1,27 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{})});
+ const page=await browser.newPage({viewport:{width:1440,height:1100}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(process.env.CE_URL||'http://127.0.0.1:8776');
+ await page.locator('#demo').waitFor({state:'visible'});await page.locator('#demo').click();
+ await page.waitForFunction(()=>document.getElementById('patient').value==='SYNTHETIC_CURRENT');
+ await page.locator('#submit').click();await page.waitForFunction(()=>document.getElementById('status').textContent==='READY');
+ if(!(await page.locator('#result').textContent()).includes('后续病程分支'))throw Error('Missing branches');
+ fs.mkdirSync('artifacts',{recursive:true});await page.screenshot({path:'artifacts/workbench-desktop.png',fullPage:true});
+ await page.locator('#question').fill('整理今日病情总结');await page.locator('#submit').click();
+ await page.waitForFunction(()=>document.getElementById('status').textContent==='NOT_NEEDED');
+ if((await page.locator('#result').textContent()).includes('后续病程分支'))throw Error('Stale result');
+ await page.locator('summary').filter({hasText:'固定知识与运行选项'}).click();
+ await page.locator('#action').selectOption('answer');await page.locator('#submit').click();
+ await page.waitForFunction(()=>document.getElementById('status').textContent==='READY');
+ if(!(await page.locator('.answer').textContent()).includes('未加入病例经验'))throw Error('Baseline not preserved');
+ await page.setViewportSize({width:390,height:844});
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Mobile overflow');
+ await page.screenshot({path:'artifacts/workbench-mobile.png',fullPage:true});
+ await page.locator('#context').fill('{broken');await page.locator('#submit').click();
+ await page.waitForFunction(()=>document.getElementById('status').textContent==='请求失败');
+ if(errors.length)throw Error(errors.join('\n'));
+ fs.writeFileSync('artifacts/browser_validation.json',JSON.stringify({passed:true,checks:['build READY','NOT_NEEDED clears stale evidence','baseline answer','390px responsive','invalid JSON handled'],pageErrors:errors},null,2));
+ console.log('Browser checks passed');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

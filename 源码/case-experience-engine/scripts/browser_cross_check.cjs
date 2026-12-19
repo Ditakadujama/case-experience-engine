@@ -1,0 +1,44 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_EXECUTABLE_PATH?{executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH}:{})});
+ try{
+  const page=await browser.newPage({viewport:{width:1500,height:1100}});const errors=[];let crossPosts=0;
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/case-experience/v1/cross-check'))crossPosts++;});
+  const base=process.env.CE_URL||'http://127.0.0.1:8876';
+  await page.goto(base);await page.waitForLoadState('networkidle');
+  if(crossPosts!==0)throw Error('Home triggered cross-check');
+  await page.locator('#cross-check-entry').click();await page.waitForURL('**/cross-check');await page.waitForLoadState('networkidle');
+  if(crossPosts!==0)throw Error('Navigation triggered cross-check');
+  await page.locator('#demo').click();await page.waitForFunction(()=>document.getElementById('patient').value==='SYNTHETIC_CURRENT');
+  await page.locator('#submit').click();await page.waitForFunction(()=>document.getElementById('status').textContent==='核验意见已生成');
+  if(crossPosts!==1)throw Error('Expected exactly one explicit request');
+  if(await page.locator('.route-card').count()!==2)throw Error('Missing independent route panels');
+  if(!(await page.locator('[data-route="direct"] .answer').textContent()).includes('未加入病例经验'))throw Error('Direct answer mismatch');
+  if(!(await page.locator('[data-route="enhanced"] .answer').textContent()).includes('可追溯'))throw Error('Enhanced answer missing');
+  if(await page.locator('.finding').count()===0)throw Error('Missing comparison findings');
+  await page.locator('.finding details summary').first().click();
+  if(!(await page.locator('.finding details pre').first().textContent()).includes('historical_case'))throw Error('Missing source evidence');
+  await page.locator('.finding details summary').first().click();
+  fs.mkdirSync('artifacts',{recursive:true});
+  await page.screenshot({path:'artifacts/cross-check-desktop.png',fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Mobile overflow');
+  await page.screenshot({path:'artifacts/cross-check-mobile.png',fullPage:true});
+  await page.locator('#demo').click();await page.waitForFunction(()=>!document.getElementById('submit').disabled);
+  if(await page.locator('#result').isVisible())throw Error('Reloading inputs kept an old comparison');
+  await page.locator('#question').fill('整理今日病情总结');
+  if(await page.locator('#result').isVisible())throw Error('Stale result shown for changed input');
+  await page.locator('#submit').click();await page.waitForFunction(()=>document.getElementById('status').textContent==='未执行交叉核验');
+  if(await page.locator('#comparison-report').count())throw Error('Skipped comparison presented as verified');
+  await page.locator('#context').fill('{bad');const before=crossPosts;await page.locator('#submit').click();
+  await page.waitForFunction(()=>document.getElementById('status').textContent==='请求失败');
+  if(crossPosts!==before)throw Error('Invalid input submitted');
+  await page.locator('.back-link').click();await page.waitForURL(base+'/');
+  if(!await page.locator('#cross-check-entry').isVisible())throw Error('Return navigation failed');
+  if(errors.length)throw Error(errors.join('\n'));
+  fs.writeFileSync('artifacts/cross-check-browser.json',JSON.stringify({passed:true,checks:['entry only','no automatic execution','independent answers','review evidence','mobile width','changed input clears results','unavailable experience skips review','invalid input','back navigation'],pageErrors:errors},null,2));
+  console.log('Cross-check browser checks passed');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

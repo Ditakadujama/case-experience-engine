@@ -162,13 +162,13 @@ async def recall(settings, store, providers, request, progress=None, *, query_ca
     if not focus:
         raise ValueError('临时查询没有抽取到可比较的临床问题')
     if progress:progress(.1,'查询事实已抽取，复用已有病例索引')
-    cases=await asyncio.to_thread(Engine(settings,store,providers).load_recall_cases)
+    cases=await asyncio.to_thread(Engine(settings.recall_index(),store,providers).load_recall_cases)
     excluded=set(request.excluded_patient_ids)|{request.query_patient_id}
     eligible={cid:c for cid,c in cases.items() if c['patient_id'] not in excluded and c['input_kind']=='summary_day'}
     others={cid:c for cid,c in eligible.items() if c['facts']}
     if not others:
         raise ValueError('循迹的候选病例尚无可用事实；请在循迹中完成构建')
-    retriever=HybridRetriever(providers,settings,settings.recall_per_channel)
+    retriever=HybridRetriever(providers,settings.recall_index(),settings.recall_per_channel)
     recalled=await retriever.retrieve(facts,others,focus,extra_concepts=extra_concepts)
     qframes=build_frames(facts,focus)
     aligned=[];windows={};decisions=[];alignment_audit=[]

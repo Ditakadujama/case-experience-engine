@@ -23,6 +23,7 @@ class Settings:
     thinking: bool = False
     json_mode: bool = False
     max_output_tokens: int = 12000
+    recall_index_model: str = ""
     model_revision: str = "initial"
     provider_audit_dir: Path | None = None
     provider_audit_run_id: str = ""
@@ -75,6 +76,7 @@ class Settings:
             llm_base=get("LLM_API_BASE"), llm_key=get("LLM_API_KEY"), llm_model=get("LLM_MODEL", "DeepSeek-V4-Flash"),
             thinking=get("LLM_ENABLE_THINKING", "0") == "1", json_mode=get("LLM_JSON_MODE", "0") == "1",
             max_output_tokens=int(get("LLM_MAX_TOKENS","12000")),
+            recall_index_model=get("RECALL_INDEX_MODEL",""),
             model_revision=get("MODEL_REVISION","initial"),
             provider_audit_dir=Path(get("PROVIDER_AUDIT_DIR")) if get("PROVIDER_AUDIT_DIR") else None,
             provider_audit_run_id=get("PROVIDER_AUDIT_RUN_ID"),
@@ -101,6 +103,10 @@ class Settings:
             qdrant_path=Path(get("QDRANT_PATH", str(Path.home() / "Library/Application Support/clinical-trajectory-matcher/qdrant/embedded"))),
             host=get("APP_HOST", "127.0.0.1"), port=int(get("APP_PORT", "8765")),
         )
+
+    def recall_index(self):
+        from dataclasses import replace
+        return replace(self, llm_model=self.recall_index_model) if self.recall_index_model else self
 
     def fingerprint(self):
         # Endpoint identities matter, credentials do not. Never serialize secrets to an audit record.
@@ -133,7 +139,7 @@ class Settings:
                 "qdrant_configured": bool(self.qdrant_url or self.qdrant_path),
                 "qdrant_mode": "server" if self.qdrant_url else "embedded",
                 "pipeline_version": PIPELINE_VERSION, "validation_version":VALIDATION_VERSION,
-                "search_version":SEARCH_VERSION,"index_configuration":self.fingerprint(),
+                "search_version":SEARCH_VERSION,"index_configuration":self.fingerprint(), "recall_index_configuration":self.recall_index().fingerprint(),
                 "search_limits":{"rerank_candidates":self.rerank_candidates,"rerank_query_documents":self.rerank_query_documents,
                                  "rerank_case_documents":self.rerank_case_documents},
                 "configuration":hashlib.sha256(json.dumps([self.fingerprint(),VALIDATION_VERSION,SEARCH_VERSION,

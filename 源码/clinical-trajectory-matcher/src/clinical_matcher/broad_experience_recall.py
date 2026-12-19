@@ -48,7 +48,7 @@ async def recall(settings, store, providers, request, progress=None):
     # Request validation enforces query dates. No LLM extraction, embeddings, or
     # persisted query facts are necessary for this independent lexical method.
     if progress: progress(.1, '复用已有病例事实，按已知状态宽松召回')
-    cases = await asyncio.to_thread(Engine(settings, store, providers).load_recall_cases)
+    cases = await asyncio.to_thread(Engine(settings.recall_index(), store, providers).load_recall_cases)
     excluded = set(request.excluded_patient_ids) | {request.query_patient_id}
     eligible = {cid: c for cid, c in cases.items()
                 if c['input_kind'] == 'summary_day' and c['patient_id'] not in excluded}

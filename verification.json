@@ -12,7 +12,8 @@
   "matcher_passed": 32,
   "experience_passed": 190,
   "experience_failed": 1,
-  "live_switched": false,
-  "fresh_recall": "HTTP 403",
-  "final_end_to_end": false
+  "live_switched": "matcher model and index read settings only",
+  "final_end_to_end": false,
+  "initial_probe": "HTTP 403",
+  "model_switch": "匹配服务已切换 qwen3.8-flash-next，合成样本成功抽出两条事实。服务健康检查 HTTP 200，旧索引 1,243 例事实可见。隔离环境相关测试 24 项通过。403 为切换前记录，未重跑完整问答。其他专项改动未上线。"
 }

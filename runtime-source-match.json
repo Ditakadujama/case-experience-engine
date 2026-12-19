@@ -9,5 +9,5 @@
     "case-experience-engine/src/case_experience/citation_hints.py": "9e00c51ce689a443e08d0df8d04ff48e2c52228b4aeb28b0bdc8130520b5e16a",
     "case-experience-engine/src/case_experience/prompts/reasoner.txt": "4a94fab28626253ff9dc7f1fecb1ec982757e83e79a1b76e0802508abd099926"
   },
-  "scope": "第5至7项变更文件与服务器哈希逐项相同。其余文件仅提供交付校验值，未验证线上部署。"
+  "scope": "第5至7项的原验证快照。模型切换后 app.py、experience_recall.py 已更新，当前文件以 SHA256SUMS 为准。"
 }

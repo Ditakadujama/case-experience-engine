@@ -1,3 +1,9 @@
+## 匹配服务模型配置
+
+在 clinical-trajectory-matcher 的 .env 中设置 LLM_MODEL=qwen3.8-flash-next，LLM_API_BASE 用授权服务地址。密钥已存入当前私有仓库的 GitHub Actions Secret `LLM_API_KEY`。部署工作流需显式将 `${{ secrets.LLM_API_KEY }}` 传入同名环境变量。仓库未启用自动部署。下载 ZIP 不含密钥，手工安装需通过内部密钥渠道注入，切勿提交 .env。
+
+现有服务器设置 RECALL_INDEX_MODEL=DeepSeek-V4-Flash，仅用于读取旧版事实与向量索引。新环境若以新模型建库，请将 RECALL_INDEX_MODEL 留空。
+
 # 病例召回与经验辅助问答
 
 本仓库包含匹配与经验服务最新代码、配置模板及专项测试。验证范围见 [验证摘要](服务器验证记录/验证摘要.md)。真实病例、数据库、运行留档及密钥由部署环境提供。

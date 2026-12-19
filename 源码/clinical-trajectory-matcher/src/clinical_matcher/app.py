@@ -131,7 +131,7 @@ def create_app(settings=None,providers=None):
     def experience_status():
         from .experience_recall import API_VERSION
         return {'api_version':API_VERSION,'source':s.source_db_name+'.'+s.source_table,
-                **store.recall_status(s.fingerprint(),s.active_sources()),
+                **store.recall_status(s.recall_index().fingerprint(),s.active_sources()),
                 'retrieval_backend':'existing_matcher','query_indexing':False}
     @app.post('/api/probe',status_code=202)
     async def probe():return submit('probe',lambda p:provider().probe())

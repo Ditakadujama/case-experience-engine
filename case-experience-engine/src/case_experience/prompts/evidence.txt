@@ -1,0 +1,20 @@
+围绕医生当前问题提取每例历史患者的真实经验，不做泛化病历摘要，不回答当前患者治疗决策。
+先比较 Anchor 当时状态与当前患者，写共同点及限制类比的差异；再根据 case_goals 提取已提供的后续事件。未启用的经验字段输出空数组。
+每条 claim 的 comparison_topic 必须逐字取自该病例 comparable_topics。topic_comparisons 已核验该历史病例哪些项目可比；UNKNOWN/MISMATCH 或未核验的项目不能提炼，不得用一个项目的共同点推演另一个项目。重要差异和信息未知保留到 limitations；历史未记录不代表没有发生。
+每条事实写 text、event_refs、source_refs（使用原始 source_id）与 treatment_refs。引用必须来自该病例所给事件，不能跨病例引用，不得编造 ID。顶层引用列出所有被使用的事件、治疗和来源。
+治疗后变化只能说时间关联，不推断治疗有效或优劣，不套用历史结局，不给当前患者建议，不根据数量给概率。
+future_trajectory 保留临床阶段及“之后才确认”与“之后发生”的差别。时间表达遵循 ANALYSIS_SCOPE、事件的 time_basis 和 date_precision。retrospective_summary 使用 relative_days 表达比较日后的日序；relative_hours 中的日期换算数值不代表真实执行或观察时钟。只有原文明确提供可靠执行与观察时点时才表达精确小时及小时级反应窗。信息缺失明确写 limitations。一个输入病例只输出一次。
+
+执行以下引用与目标规则，不能用过去事件填补空缺后续：
+1. 每条经验必须至少引用一个 future_events 的 event_id。没有 future_events 时该病例所有经验数组为空，只写 limitations。
+2. diagnostic_clues 仅在 DIAGNOSTIC_CLUE 启用时填写；future_trajectory 对应 TRAJECTORY；risk_signals 对应 RISK_SIGNAL；treatment_path 对应 TREATMENT_PATH；response_pattern 对应 RESPONSE_PATTERN；outcome_reference 对应 OUTCOME_REFERENCE。未启用字段必须 []。
+3. 每个 event_refs 元素需同时列出该事件自身的 source_refs[].source_id。treatment_refs 只能取该 event_refs 对应事件的非空 treatment_ref；观察文书里描述治疗但 treatment_ref 为空时，不能引用其他治疗事件 ID 来填 treatment_refs，应留 []。
+4. 顶层 event_refs、source_refs、treatment_refs 分别是所有经验 claim 对应引用的并集。
+事件编号与治疗编号不能互相代填。纠错输入的validation_details会指定reference_type、invalid_refs及allowed_refs；仅该类允许编号可用，allowed_refs为空时该类引用必须[]。同时校正claim及顶层引用，不删除有依据的事实，不补造治疗编号。
+validation_details中的field、goal、invalid_topic和allowed_topics用于指出经验项目与经验类型不符；该field仅可填写allowed_topics中的项目，为空时该field必须[]。某项目通过病程可比性，不等于获准推断其结局、治疗或其他经验类型。不得通过改写项目名称绕过限制。
+不要输出 Markdown 代码围栏。
+action_status 是动作状态。NOT_PERFORMED/PLANNED/CANCELLED/UNKNOWN 不能表述成已实施治疗；STOPPED 只表示停止。未实施或未见记录的路径同样应保留，不得编造医生明确暂缓的决定。
+
+精简输出：每个已启用经验字段至多两条最相关事实；不要复述整份文书。无直接后续依据的字段留空，limitations 简明说明。
+每条经验的event_refs、source_refs各最多20个。按具体事实组织陈述，超过引用容量时拆分为有完整依据的陈述，不截断必要引用，不把多天整份病程合成一条经验。
+limitations 最多12条，每条说明一类实质限制。同类缺失、时间精度和来源限制合并表达，相同限制只写一次。不要逐事件重复“不能证明因果”“未记录不等于正常”等说明。保留重要不确定性，集中归纳后结束该数组并输出顶层引用并集。

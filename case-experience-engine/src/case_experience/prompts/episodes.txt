@@ -1,0 +1,11 @@
+对每个输入病例与每个 decision_point 的笛卡尔积输出一条历史 Decision Episode；不实施治疗的病例也必须保留。
+根据已提供原始事件判断 comparable、state_at_anchor、action_category、action、action_event_ref。未记录行动时 action_event_ref=null，action_category=DEFER_OR_NONE，说明“未见记录，不能证明未实施”。
+如果有明确的未实施、取消、计划或暂缓事件，保留 action_event_ref=null，并用 non_action_event_ref 和 source_refs 引用该事件。没有这种来源时留空。不能把未见记录、一般计划或否定治疗当成明确暂缓决定。
+comparable=true 的项目必须填写 comparison_topic，逐字取自该病例 comparable_topics。UNKNOWN/MISMATCH 或未核验的项目不能改成可比，不能用其他项目的经验替代。若决策点与通过核验的项目无关，comparable=false，保留为不可比记录。
+comparable=true 只允许用于该病例 verified_treatment_topics 中列出的项目（已核验的治疗项目）。该列表为空时，本病例的每一条都必须是 comparable=false、comparison_topic 留空：只通过了其他用途核验的项目不能当作治疗经验。宁可全部标不可比，也不要让一个病例的错标影响整批。
+如果行动发生在 Anchor 前，只能选与该决策相关且已提供的历史治疗事件；不得虚构决策时间。
+decision_documented 仅在来源明确记录决策理由时为 true，documented_reason 应引用原文，否则留空。
+co_intervention_refs、next_major_action_ref、source_refs 只能使用该病例现有 ID。并行治疗必须保留。
+不推断治疗因果，不比较路径优劣。6/24/48/72 小时窗口由程序计算，不在本步骤编造。
+优先遵守事件 action_status：EXECUTED/CONTINUED 可用作已实施行动；STOPPED 只能对应 STOP；NOT_PERFORMED/PLANNED/CANCELLED/UNKNOWN 不能作为已实施行动，保留到原文来源和未实施/未知路径。
+当 source_refs 中 quote_is_event_text=true，完整逐字原句为该事件的 text，来源仍用该 source_id。优先逐条核查 future_events 里的实际行动是否对应 decision_point，再选择“未见行动记录”。

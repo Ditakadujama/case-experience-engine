@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>循迹 · 病程匹配工作台</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="/" aria-label="循迹工作台首页"><span class="brand-icon">循</span><span>循迹<small>临床病例 · 病程匹配</small></span></a>
+    <nav aria-label="主导航"><button class="nav active" data-tab="match">病例匹配</button><button class="nav" data-tab="evaluation">结果评测</button><button class="nav" data-tab="settings">数据与模型</button></nav>
+    <span class="version">研究原型 <span class="dot"></span> v0.1</span>
+  </header>
+  <main>
+    <section id="tab-match" class="tab">
+      <div class="page-heading"><div><div class="eyebrow">CLINICAL TRAJECTORY MATCHING</div><h1>找到病症相符、病程相近的病例</h1><p>按具体临床问题比较，查看阶段对应、关键差异和原文依据。</p></div><button class="secondary" id="refresh">刷新病例</button></div>
+      <div class="workspace">
+        <aside class="panel query-panel">
+          <div class="section-title"><h2>查询病例</h2><span id="case-count" class="muted"></span></div>
+          <label for="case-select">选择病例</label><select id="case-select"><option value="">先导入病例数据</option></select>
+          <p id="selected-case" class="notice">被查找病例：尚未选择</p>
+          <label for="cutoff">观察截止日期</label><input id="cutoff" type="date">
+          <div class="field-heading"><span>关注的临床问题</span><button id="auto-focus" class="text-button">自动选择</button></div>
+          <div id="focus-options" class="chips"><p class="hint">完成事实构建后，可选择需要比较的病症。</p></div>
+          <div class="two-fields"><div><label for="top-k">候选数量</label><select id="top-k"><option>5</option><option>10</option><option>20</option></select></div><div><label for="strategy">匹配方式</label><select id="strategy"><option value="full">完整方案</option><option value="vector">向量对照</option><option value="relations">关系对照</option><option value="trajectory">病程对照</option><option value="lexical">临时关键词检索（构建中）</option></select></div></div>
+          <button id="search" class="primary wide">开始匹配 <span>↗</span></button>
+          <button id="build-selected" class="secondary wide">构建当前病例</button>
+          <div id="query-state" class="notice">导入数据后即可开始。</div>
+        </aside>
+        <div class="main-column">
+          <div id="job-progress" class="panel progress-panel hidden" role="status" aria-live="polite"><div><strong id="job-message">准备处理</strong><span id="job-percent"></span></div><progress id="job-bar" max="1" value="0"></progress></div>
+          <div id="results" aria-live="polite"><div class="panel empty"><div class="empty-symbol">↔</div><h2>从一段已经观察到的病程出发</h2><p>选择病例与截止日期，系统会寻找相关候选，并核对病症关系和变化顺序。</p><div class="steps"><span>病症与部位</span><i>→</i><span>阶段与事件</span><i>→</i><span>证据与差异</span></div></div></div>
+          <section class="panel source-panel"><div class="section-title"><h2>查询病程</h2><span id="query-scope" class="muted">当前输入 · 仅显示截止范围</span></div><div id="query-timeline"><p class="muted">选择病例后查看已提取的临床事实。</p></div></section>
+        </div>
+      </div>
+    </section>
+    <section id="tab-evaluation" class="tab hidden"><div class="page-heading"><div><div class="eyebrow">RESULT REVIEW</div><h1>让最终结果接受检验</h1><p>医生只需评价匹配结果，错误归因由系统记录辅助完成。</p></div><button class="secondary" id="refresh-evaluation">刷新评测</button></div><div id="metrics"></div><div class="panel"><h2>评价口径</h2><p>接受比例 = 可接受 ÷（可接受 + 不可接受）。无法判断、尚未评价分别保留。这里评价的是已返回候选，不是全库召回率。</p><p>在病例匹配页面，可对每条候选选择「可接受」「不可接受」或「无法判断」，原因选填。</p></div></section>
+    <section id="tab-settings" class="tab hidden"><div class="page-heading"><div><div class="eyebrow">DATA & MODELS</div><h1>数据与模型</h1><p>源数据只读；事实、索引与评测记录保存在独立项目中。</p></div></div>
+      <div class="settings-grid"><section class="panel"><h2>原始病例数据库</h2><p>输入固定为本机 MySQL 的 <code>chat_history02.icu_disease_summary</code>。系统只读取源表，将源快照和按日期拆出的观察片段保存到独立状态库。</p><div id="source-status" class="notice">点击检查确认数据库与表是否可用。</div><div class="button-row"><button id="check-source" class="secondary">检查数据源</button><button id="sync-source" class="primary">同步最近 100 位患者</button></div><p class="hint">同步不修改原表。需要导入下一批时可通过 FastAPI 的 <code>/api/source/sync</code> 指定 patient_offset。</p></section></div>
+      <section class="panel"><div class="section-title"><div><h2>模型服务</h2><p class="muted">抽取、召回和重排分别工作，严格条件由程序核验。</p></div><button id="probe" class="secondary">测试接口</button></div><div id="model-cards" class="model-grid"></div><div id="probe-result"></div></section>
+      <section class="panel"><div class="section-title"><div><h2>事实与索引构建</h2><p class="muted">输入未变化时复用已有结果，失败或部分完成的记录可以重试。</p></div><button id="build-all" class="primary">构建全部病例</button></div><div id="job-list"></div></section>
+      <section class="panel"><h2>合成演示病例</h2><p>用明确标记的合成病例查看速度差异、侧别冲突和新增恶化事件。演示病例只与演示病例比较，评价单独统计。</p><button id="seed-demo" class="secondary">载入演示病例</button></section>
+      <section class="panel"><h2>运行记录</h2><div id="usage"></div></section>
+    </section>
+  </main>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <dialog id="evidence-dialog"><div class="section-title"><h2>原文证据</h2><button id="close-evidence" class="secondary">关闭</button></div><div id="evidence-content"></div></dialog>
+  <footer>循迹 · 每个匹配结论都应能回到证据。临床有效性待医生对结果评价。</footer>
+</body></html>

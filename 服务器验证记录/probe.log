@@ -1,1 +1,1 @@
-[{"status": "failed", "ms": 129.83, "facts": 0, "hits": 0, "denied": true}]
+[{"status": "ready", "ms": 6540.55, "facts": 2, "hits": 0}, {"status": "ready", "ms": 0.14, "facts": 2, "hits": 1}]

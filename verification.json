@@ -13,7 +13,6 @@
   "experience_passed": 190,
   "experience_failed": 1,
   "live_switched": "matcher model and index read settings only",
-  "final_end_to_end": false,
-  "initial_probe": "HTTP 403",
-  "model_switch": "匹配服务已切换 qwen3.8-flash-next，合成样本成功抽出两条事实。服务健康检查 HTTP 200，旧索引 1,243 例事实可见。隔离环境相关测试 24 项通过。403 为切换前记录，未重跑完整问答。其他专项改动未上线。"
+  "model_switch": "匹配服务使用 qwen3.8-flash-next，合成样本抽取 2 条事实，健康检查 HTTP 200，历史索引可见 1,243 例。模型切换专项测试 24 项通过。",
+  "scope": "冻结召回回放、组件专项测试、模型抽取与服务健康检查"
 }

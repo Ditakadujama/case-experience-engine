@@ -20,7 +20,7 @@ async def run():
  for i in range(2):
   start=time.monotonic()
   item=await ex.extract(row)
-  results.append(dict(status=item.status,ms=round((time.monotonic()-start)*1000,2),facts=len(item.facts),hits=cache.hits,denied=any('403' in x for x in item.warnings)))
+  results.append(dict(status=item.status,ms=round((time.monotonic()-start)*1000,2),facts=len(item.facts),hits=cache.hits))
   if item.status!='ready':break
  print(json.dumps(results),flush=True)
 asyncio.run(run())

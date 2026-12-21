@@ -1,6 +1,6 @@
 ## 匹配服务模型配置
 
-在 clinical-trajectory-matcher 的 .env 中设置 LLM_MODEL=qwen3.8-flash-next，LLM_API_BASE 用授权服务地址。密钥已存入当前私有仓库的 GitHub Actions Secret `LLM_API_KEY`。部署工作流需显式将 `${{ secrets.LLM_API_KEY }}` 传入同名环境变量。仓库未启用自动部署。下载 ZIP 不含密钥，手工安装需通过内部密钥渠道注入，切勿提交 .env。
+在 clinical-trajectory-matcher 的 .env 中设置 LLM_MODEL=qwen3.8-flash-next，LLM_API_BASE 用授权服务地址。密钥已存入当前仓库的 GitHub Actions Secret `LLM_API_KEY`。部署工作流需显式将 `${{ secrets.LLM_API_KEY }}` 传入同名环境变量。仓库未启用自动部署。下载 ZIP 不含密钥，手工安装需通过内部密钥渠道注入，切勿提交 .env。
 
 现有服务器设置 RECALL_INDEX_MODEL=DeepSeek-V4-Flash，仅用于读取旧版事实与向量索引。新环境若以新模型建库，请将 RECALL_INDEX_MODEL 留空。
 
@@ -49,6 +49,15 @@ python3 复验脚本/核对交付.py
 python3 复验脚本/核对交付.py /path/to/病历召回与案例经验包系统-交付包-20261218.zip /path/to/receipts.tgz
 ```
 
-向项目交付负责人通过内部授权渠道领取 verification.json 所列的两份附件。原 ZIP 提供历史材料，receipts.tgz 提供最新专项日志。以本仓库源码为准，勿用历史 ZIP 中的源码覆盖。先验哈希，再在授权环境解压。两份附件均未上传 GitHub。
+向项目交付负责人通过内部授权渠道领取 verification.json 所列的两份附件。原 ZIP 提供历史材料，receipts.tgz 提供前期专项日志。以本仓库源码为准，勿用历史 ZIP 中的源码覆盖。先验哈希，再在授权环境解压。两份附件均未上传 GitHub。
 
 源码安装从 源码/ 下各服务目录开始。专项测试命令见服务器验证记录/验证摘要.md。复验脚本/cache.py 与 hints.py 依赖原服务器的隔离运行目录，分别用匹配和经验服务的 Python 环境执行。probe.py 会调用已配置的模型，仅适合授权服务器。三个历史辅助脚本中的内部地址已替换为回环地址，执行历史实验前按环境配置。
+
+## 最新服务器回归范围
+
+在各服务独立测试环境安装相应测试依赖，按服务目录分别运行。使用专用测试数据库及隔离索引。
+
+- 经验服务运行 `PYTHONPATH=src python -m pytest -q tests`
+- 匹配服务运行 `PYTHONPATH=src python -m pytest -q tests/test_experience_recall.py tests/test_broad_experience_recall.py tests/test_query_memory.py tests/test_ranking.py tests/test_retrieval_audit.py`
+
+[查看测速条件与统计](服务器验证记录/重复召回与决策覆盖/)

@@ -1,5 +1,6 @@
 {
-  "server_verified_changed_files": {
+  "scope": "本次服务器核对五个变更文件。previous_snapshot 保留前期快照。",
+  "previous_snapshot": {
     "clinical-trajectory-matcher/src/clinical_matcher/app.py": "bc4d1461947aadf042045eff8a9a156e5bafeb8f39226b3e86cc187aebd4ff36",
     "clinical-trajectory-matcher/src/clinical_matcher/experience_recall.py": "3df8d86d2b474f6adf1852b108e0b3f463e43d778850bc9258aadd52feb15691",
     "clinical-trajectory-matcher/src/clinical_matcher/retrieval.py": "c2fb8bdad024f7916bf47c1e0afaa338742c4052bf54596f27b82f15ee5c3d2d",
@@ -9,5 +10,11 @@
     "case-experience-engine/src/case_experience/citation_hints.py": "9e00c51ce689a443e08d0df8d04ff48e2c52228b4aeb28b0bdc8130520b5e16a",
     "case-experience-engine/src/case_experience/prompts/reasoner.txt": "4a94fab28626253ff9dc7f1fecb1ec982757e83e79a1b76e0802508abd099926"
   },
-  "scope": "第5至7项的原验证快照。模型切换后 app.py、experience_recall.py 已更新，当前文件以 SHA256SUMS 为准。"
+  "server_verified_changed_files": {
+    "case-experience-engine/src/case_experience/engine.py": "7817cf77e4906ab976dfa40f2a6e2ffd07b6f0fd62bb464a889780db95e99069",
+    "case-experience-engine/src/case_experience/state_guard.py": "0815d70915839ee2bb5d882b2cb28a2345678d2c15b2e702bf58cb071f621cb5",
+    "case-experience-engine/tests/test_pipeline.py": "45fd4b7ca5f0c25035b22b183507a070a58e66307c378883dc0ff2cd4312dec1",
+    "case-experience-engine/tests/test_state_guard.py": "810fa9a3f8b0cc8a35229200e5ec11eb11b2a21ea6ebf5f479cde6bd461e2d18",
+    "clinical-trajectory-matcher/src/clinical_matcher/benchmark.py": "8e34b37c53c9b8c53505fd1e022b6356de97b5ebd7afcb49814d925bc7682aca"
+  }
 }

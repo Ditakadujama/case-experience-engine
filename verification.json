@@ -10,9 +10,11 @@
     }
   ],
   "matcher_passed": 32,
-  "experience_passed": 190,
-  "experience_failed": 1,
+  "experience_passed": 936,
+  "experience_failed": 0,
   "live_switched": "matcher model and index read settings only",
   "model_switch": "匹配服务使用 qwen3.8-flash-next，合成样本抽取 2 条事实，健康检查 HTTP 200，历史索引可见 1,243 例。模型切换专项测试 24 项通过。",
-  "scope": "冻结召回回放、组件专项测试、模型抽取与服务健康检查"
+  "scope": "经验服务全量，匹配服务专项，同题三轮真实召回",
+  "matcher_failed": 0,
+  "repeat_benchmark": "服务器验证记录/重复召回与决策覆盖/result.json"
 }

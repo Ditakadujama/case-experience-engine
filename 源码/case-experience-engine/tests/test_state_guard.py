@@ -2,6 +2,7 @@ from types import SimpleNamespace
 import pytest
 from case_experience.applicability import validate_comparison
 from case_experience.models import GroundedApplicability, TopicComparison
+from case_experience.state_guard import guard_state_match
 
 
 @pytest.mark.parametrize('topic,now,past,expected', [
@@ -36,6 +37,28 @@ from case_experience.models import GroundedApplicability, TopicComparison
     ('升压药使用','使用升压药','未记录升压药使用','UNKNOWN'),
     ('升压药使用','使用升压药','去甲肾上腺素持续泵入','MATCH'),
     ('发热','发热','发热','MATCH'),
+    ('呼吸机使用','持续使用呼吸机','已停用呼吸机','MISMATCH'),
+    ('双侧瞳孔散大','双侧瞳孔散大','双侧瞳孔正常','MISMATCH'),
+    ('双侧瞳孔散大','双侧瞳孔散大','双侧瞳孔等大等圆','UNKNOWN'),
+    ('双侧瞳孔散大','双侧瞳孔散大','双侧瞳孔等大','UNKNOWN'),
+    ('双侧瞳孔散大','双侧瞳孔散大','双侧瞳孔等圆','UNKNOWN'),
+    ('双侧瞳孔散大','双侧瞳孔等大等圆','双侧瞳孔散大','UNKNOWN'),
+    # Unrelated same-clause equal pupils must not taint fever or coma.
+    ('发热','发热伴双侧瞳孔等大等圆','发热','MATCH'),
+    ('意识障碍','浅昏迷伴双侧瞳孔等大等圆','浅昏迷','MATCH'),
+    # Bare ventilation terms are not ongoing support evidence.
+    ('呼吸机使用','持续使用呼吸机','已停用呼吸机，呼吸支持','MISMATCH'),
+    # Incomplete weaning is uncertain, never the opposite state.
+    ('呼吸机使用','持续使用呼吸机','脱机失败','UNKNOWN'),
+    ('呼吸机使用','持续使用呼吸机','未脱机','UNKNOWN'),
+    ('呼吸机使用','未脱机','持续使用呼吸机','UNKNOWN'),
+    ('呼吸机使用','撤机失败','脱机失败','UNKNOWN'),
+    # Fever polarity regressions.
+    ('发热','患者无发热','患者发热','MISMATCH'),
+    ('无发热','无发热','发热','MISMATCH'),
+    ('无发热','未记录发热','无发热','UNKNOWN'),
+    ('发热','发热','体温不高','MISMATCH'),
+    ('血管活性药物支持','使用去甲肾上腺素','已停用去甲肾上腺素','MISMATCH'),
 ])
 def test_state_veto(topic,now,past,expected):
     ctx=SimpleNamespace(patient_summary=now,recent_course='',current_key_issues=[],
@@ -52,3 +75,37 @@ def test_state_veto(topic,now,past,expected):
             assert result.usable == (row.relation=='MATCH')
             if initial!=row.relation:
                 assert row.model_relation==initial and row.program_correction
+
+
+@pytest.mark.parametrize('now,past', [
+    ('有创通气','无创通气'),
+    ('有创通气','已停用有创通气，通气'),
+])
+def test_ventilation_route_missing_is_unknown(now,past):
+    ctx=SimpleNamespace(patient_summary=now,recent_course='',current_key_issues=[],
+                        current_treatments=[],organ_support=[])
+    request=SimpleNamespace(current_patient_key_context=ctx)
+    payload={'past_state':[dict(event_id='e',relative_hours=-1,text=past,source_refs=[dict(quote=past)])]}
+    for initial in ('MATCH','MISMATCH','UNKNOWN'):
+        row=TopicComparison(topic='机械通气',current_observation=now,past_observation=past,
+                            past_event_ref='e',relation=initial)
+        item=GroundedApplicability(case_id='a',topic_comparisons=[row])
+        result=validate_comparison(item,request,payload,['机械通气'])
+        assert row.relation=='UNKNOWN'
+        assert result.usable is False
+        if initial!='UNKNOWN':
+            assert '未明确当前实际气道途径' in row.reason
+            assert row.model_relation==initial and row.program_correction
+
+
+@pytest.mark.parametrize('now,past,expected', [
+    ('有创通气','无创通气','MATCH'),
+    ('有创通气','已停用有创通气，通气','MISMATCH'),
+])
+def test_guard_state_match_ventilation_direct(now,past,expected):
+    row=TopicComparison(topic='机械通气',current_observation=now,past_observation=past,
+                        past_event_ref='e',relation='MATCH')
+    guard_state_match(row)
+    assert row.relation==expected
+    if expected=='MISMATCH':
+        assert row.model_relation=='MATCH' and row.program_correction

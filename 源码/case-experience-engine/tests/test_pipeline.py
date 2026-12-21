@@ -127,7 +127,14 @@ async def test_treatment_episodes_include_nonintervention_and_censor(engine,sett
     response=await engine.build(sample_request('如何回顾治疗方案？'))
     assert response.status=='READY'
     episodes=trace_file(settings,response,'07_decision_episodes')
-    assert len(episodes)==len(response.provenance['case_ids'])
+    priority_ids=[case['case_id'] for case in trace_file(settings,response,'02b_priority_cases')]
+    unique_matrix_ids={episode['case_id'] for episode in episodes}
+    assert len(priority_ids)==len(set(priority_ids))==20
+    assert len(episodes)==len(unique_matrix_ids)==20
+    assert unique_matrix_ids==set(priority_ids)
+    evidence_candidate_ids=priority_ids[:12]
+    assert len(evidence_candidate_ids)==12
+    assert response.provenance['case_ids']==evidence_candidate_ids
     none=[ep for ep in episodes if ep['action_category']=='DEFER_OR_NONE']
     assert none and all(ep['state_6h']['missing'] for ep in none)
     treated=[ep for ep in episodes if ep['action_event_ref']]

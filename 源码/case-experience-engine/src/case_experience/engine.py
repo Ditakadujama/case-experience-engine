@@ -934,9 +934,9 @@ class Engine:
             # The reordered list is what the evidence and bundle stages consume; it is
             # saved separately so the bridge order in 02_top20_cases stays auditable.
             trace.save('02b_priority_cases',cases)
-            # Apply the evidence budget only after all eligible candidates were compared.
-            cases = cases[:12]
-            trace.diagnostics['evidence_candidate_count'] = len(cases)
+            # Every eligible case enters the treatment matrix; only evidence extraction is capped.
+            evidence_cases = cases[:12]
+            trace.diagnostics['evidence_candidate_count'] = len(evidence_cases)
             trace.diagnostics['priority_order']=priority_audit
             trace.diagnostics['primary_verified_count']=sum(row['scope']=='primary_verified' for row in priority_audit)
             trace.diagnostics['partial_similarity_count']=sum(row['scope']=='partial_similarity' for row in priority_audit)
@@ -990,7 +990,7 @@ class Engine:
             for case in cases}
         episode_batches = [(case_batch, point_batch) for case_batch in batches(cases)
                            for point_batch in batches(points.points, 3)]
-        fitted_evidence_batches = list(batches(cases,self.s.evidence_batch_size))
+        fitted_evidence_batches = list(batches(evidence_cases,self.s.evidence_batch_size))
         input_envelopes = [
             {**current_input(req), 'plan':dump(plan), 'cases':[payloads[c.case_id] for c in batch]}
             for batch in fitted_evidence_batches]
@@ -1102,7 +1102,7 @@ class Engine:
                 trace.decision_points=points.points
                 trace.decision_episodes=records
         trace.save('07_decision_episodes',episodes)
-        cases=[c for c in cases if payloads[c.case_id]['future_events']]
+        cases=[c for c in evidence_cases if payloads[c.case_id]['future_events']]
         trace.diagnostics['with_followup_count']=len(cases)
         if not cases:return result('NO_USABLE_CASE','没有在比较时点后指定观察窗内有日期事件的病例')
         async with trace.stage('evidence'):

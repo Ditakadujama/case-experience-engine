@@ -1,0 +1,98 @@
+{
+  "repeats": 3,
+  "durations_ms": [
+    115412.467,
+    24241.259,
+    21967.707
+  ],
+  "total_duration_ms": 161621.433,
+  "cache_hits": [
+    0,
+    2,
+    2
+  ],
+  "cache_hits_total": 4,
+  "reported_cache_hits": [
+    0,
+    2,
+    2
+  ],
+  "cache_entries_after": 2,
+  "query_fact_hashes": [
+    "ab77d2f6468380a5c5c628ed6da9d2d2885af4348e7fbd121c60401af0c642a7",
+    "ab77d2f6468380a5c5c628ed6da9d2d2885af4348e7fbd121c60401af0c642a7",
+    "ab77d2f6468380a5c5c628ed6da9d2d2885af4348e7fbd121c60401af0c642a7"
+  ],
+  "query_fact_hashes_equal": true,
+  "query_fact_hash_matches_first": [
+    true,
+    true,
+    true
+  ],
+  "query_fact_counts": [
+    17,
+    17,
+    17
+  ],
+  "top_n": 20,
+  "top_n_sizes": [
+    7,
+    7,
+    7
+  ],
+  "returned_counts": [
+    7,
+    7,
+    7
+  ],
+  "top_n_ordered_consistent": true,
+  "top_n_ordered_matches_first": [
+    true,
+    true,
+    true
+  ],
+  "top_n_pairwise": [
+    {
+      "run_pair": [
+        0,
+        1
+      ],
+      "ordered_equal": true,
+      "common_prefix_length": 7,
+      "position_matches": 7,
+      "shared": 7,
+      "union": 7,
+      "jaccard": 1.0,
+      "overlap": 1.0
+    },
+    {
+      "run_pair": [
+        0,
+        2
+      ],
+      "ordered_equal": true,
+      "common_prefix_length": 7,
+      "position_matches": 7,
+      "shared": 7,
+      "union": 7,
+      "jaccard": 1.0,
+      "overlap": 1.0
+    },
+    {
+      "run_pair": [
+        1,
+        2
+      ],
+      "ordered_equal": true,
+      "common_prefix_length": 7,
+      "position_matches": 7,
+      "shared": 7,
+      "union": 7,
+      "jaccard": 1.0,
+      "overlap": 1.0
+    }
+  ],
+  "top_n_min_shared": 7,
+  "top_n_min_jaccard": 1.0,
+  "top_n_min_overlap": 1.0
+}
